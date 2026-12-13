@@ -16,8 +16,9 @@
   groups.forEach(function (group, gi) {
     var slide = document.createElement('div');
     slide.className = 'hero__slide';
+    // Адрес фото — в data-src: грузим слайд, только когда он нужен (см. loadSlide)
     slide.innerHTML = group.map(function (item) {
-      return '<figure><img src="' + M.img(item.photo, 900) + '" alt=""' + M.posAttr(item) + (gi ? ' loading="lazy"' : '') + '></figure>';
+      return '<figure><img data-src="' + M.img(item.photo, 900) + '" alt=""' + M.posAttr(item) + (gi ? '' : ' fetchpriority="high"') + '></figure>';
     }).join('');
     slidesRoot.appendChild(slide);
 
@@ -37,8 +38,23 @@
   // «Уменьшить движение» в настройках системы — слайды не листаются сами (только по полоскам)
   var heroAutoplay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Слайды лежат друг на друге, поэтому loading="lazy" не помогает — без этого все кадры грузились бы разом.
+  // Ставим src только видимым фото слайда (на телефоне из тройки видно одно).
+  function loadSlide(i) {
+    $$('img[data-src]', slides[(i + slides.length) % slides.length]).forEach(function (img) {
+      if (!img.parentNode.offsetWidth) return;
+      img.src = img.getAttribute('data-src');
+      img.removeAttribute('data-src');
+    });
+  }
+  function preloadNext() { loadSlide(current + 1); }
+
   function show(index) {
     current = (index + slides.length) % slides.length;
+    loadSlide(current);
+    // следующий слайд — заранее, но после загрузки самой страницы
+    if (document.readyState === 'complete') preloadNext();
+    else window.addEventListener('load', preloadNext, { once: true });
     slides.forEach(function (s, i) { s.classList.toggle('is-active', i === current); });
     bars.forEach(function (b, i) {
       b.classList.remove('is-active');
@@ -52,31 +68,48 @@
   }
   if (slides.length) show(0);
 
-  /* ---------- Новости ---------- */
-  var dateFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  /* ---------- Об агентстве: фото слайдами каждые 3 секунды ---------- */
+  var ABOUT_TIME = 3000;
+  var aboutBox = $('#aboutSlides');
+  // Первое фото — сразу (лениво), остальные — по очереди, перед показом (data-src)
+  aboutBox.innerHTML = M.about.photos.map(function (s, i) {
+    return '<img ' + (i ? 'data-src' : 'src') + '="' + M.img(s.photo, 1200) + '" alt="" loading="lazy"' +
+      M.posAttr(s) + (i ? '' : ' class="is-active"') + '>';
+  }).join('');
+  var aboutImgs = $$('img', aboutBox);
+  var aboutIndex = 0;
+  var aboutTimer = null;
 
-  // Новость без url — просто карточка, не ссылка (чтобы не было ссылок «в никуда»)
-  function newsHTML(n, featured) {
-    var date = dateFmt.format(new Date(n.date + 'T12:00:00')).replace(/\s*г\.$/, '');
-    var tag = n.url ? 'a href="' + n.url + '"' : 'div';
-    return '' +
-      '<article class="news-card ' + (featured ? 'news-card--featured' : 'news-card--row') + (n.url ? '' : ' news-card--static') + '">' +
-        '<' + tag + ' class="news-card__link">' +
-          '<div class="news-card__img"><img src="' + M.img(n.photo, featured ? 1200 : 400) + '" alt="" loading="lazy"' + M.posAttr(n) + '></div>' +
-          '<div class="news-card__body">' +
-            '<p class="news-card__meta"><span>' + n.tag + '</span><time datetime="' + n.date + '">' + date + '</time></p>' +
-            '<h3 class="news-card__title"><span>' + n.title + '</span></h3>' +
-            (featured ? '<p class="news-card__text">' + n.text + '</p>' + (n.url ? '<span class="news-card__more">Подробнее</span>' : '') : '') +
-          '</div>' +
-        '</' + (n.url ? 'a' : 'div') + '>' +
-      '</article>';
+  function aboutLoad(i) {
+    var img = aboutImgs[i % aboutImgs.length];
+    if (img.hasAttribute('data-src')) {
+      img.src = img.getAttribute('data-src');
+      img.removeAttribute('data-src');
+    }
   }
-
-  if (M.news && M.news.length) {
-    $('#newsGrid').innerHTML =
-      newsHTML(M.news[0], true) +
-      '<div class="news__list">' + M.news.slice(1, 4).map(function (n) { return newsHTML(n, false); }).join('') + '</div>';
+  function aboutNext() {
+    aboutImgs[aboutIndex].classList.remove('is-active');
+    aboutIndex = (aboutIndex + 1) % aboutImgs.length;
+    aboutLoad(aboutIndex);
+    aboutImgs[aboutIndex].classList.add('is-active');
+    aboutLoad(aboutIndex + 1); // следующее — заранее
   }
+  // Листаем, только пока раздел на экране; при «Уменьшить движение» — не листаем
+  if (aboutImgs.length > 1 && heroAutoplay && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting && !aboutTimer) {
+        aboutLoad(aboutIndex + 1);
+        aboutTimer = setInterval(aboutNext, ABOUT_TIME);
+      } else if (!entries[0].isIntersecting && aboutTimer) {
+        clearInterval(aboutTimer);
+        aboutTimer = null;
+      }
+    }).observe(aboutBox);
+  }
+  // Сколько моделей — по спискам в shared/data.js
+  $$('[data-about-count]').forEach(function (el) {
+    el.textContent = M.albums[el.getAttribute('data-about-count')].models.length;
+  });
 
   /* ---------- Альбомы ---------- */
   M.albumOrder.forEach(function (key) {
@@ -174,12 +207,25 @@
   castingImg.style.objectPosition = M.casting.pos || '';
 
   var form = $('#castingForm');
-  var upload = $('.upload input', form);
-  var hint = $('.upload__hint', form);
-  upload.addEventListener('change', function () {
-    var n = upload.files.length;
-    hint.textContent = n ? 'Выбрано файлов: ' + n : hint.dataset.default;
-  });
+
+  // Анкета отправляется текстом в наш Telegram (адрес — manager.telegram в shared/data.js)
+  function castingText() {
+    function val(name) { return form.elements.namedItem(name).value.trim(); }
+    var gender = $('[name="gender"]:checked', form).nextElementSibling.textContent;
+    var lines = [
+      'Здравствуйте! Хочу стать моделью MOOD MODELS.',
+      '',
+      'Анкета: ' + gender,
+      'Имя: ' + val('name'),
+      'Город: ' + val('city'),
+      'Возраст: ' + val('age'),
+      'Рост: ' + val('height') + ' см',
+      'Телефон: ' + val('phone')
+    ];
+    if (val('social')) lines.push('Instagram / Telegram: ' + val('social'));
+    lines.push('', 'Фото прикреплю ниже.');
+    return lines.join('\n');
+  }
 
   // Что не так с полем: '' — всё в порядке, 'empty' — не заполнено, иначе — текст подсказки
   function fieldProblem(input) {
@@ -210,11 +256,26 @@
       status.textContent = empty ? 'Пожалуйста, заполните обязательные поля.' : 'Проверьте: ' + hints.join('; ') + '.';
       return;
     }
-    // Здесь подключается отправка: e-mail, CRM или Telegram-бот
-    form.reset();
-    hint.textContent = hint.dataset.default;
+    // Открываем чат с агентством, текст анкеты уже вписан в сообщение.
+    // Адрес — telegram.me (как в shared/data.js): t.me у части провайдеров заблокирован (ERR_ADDRESS_INVALID).
+    var text = castingText();
+    var url = M.manager.telegram + '?text=' + encodeURIComponent(text);
+    // Запасной вариант — текст в буфере обмена, если Telegram не подставит его сам
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
+    var win = window.open(url, '_blank');
+    if (win) win.opener = null;
+    else location.href = url; // всплывающее окно заблокировано — открываем в этой вкладке
+
     status.className = 'form__status is-success';
-    status.textContent = 'Спасибо! Анкета отправлена — мы свяжемся с вами в течение 3 дней.';
+    status.textContent = 'Открываем наш Telegram — отправьте анкету и прикрепите 3 фото. ' +
+      'Текст анкеты скопирован: если он не появился в чате, просто вставьте его. ';
+    var again = document.createElement('a');
+    again.href = url;
+    again.target = '_blank';
+    again.rel = 'noopener';
+    again.className = 'form__status-link';
+    again.textContent = 'Telegram не открылся? Нажмите сюда';
+    status.appendChild(again);
   });
   form.addEventListener('input', function (e) {
     var box = e.target.closest('.is-invalid');

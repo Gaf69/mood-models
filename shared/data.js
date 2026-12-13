@@ -1,5 +1,5 @@
 /*
- * Данные сайта: модели, менеджеры, кадры шапки, фото «Стать моделью», новости.
+ * Данные сайта: модели, менеджеры, кадры шапки, фото «Стать моделью» и «Об агентстве».
  *
  * Модель:
  *   name    — имя на карточке; из него же собирается адрес страницы (model.html?id=dilnoza).
@@ -18,9 +18,17 @@
  *   Не указанные поля просто не показываются.
  */
 (function () {
+  // w — примерная ширина показа. Где фото мелкое (карточки, обложки, миниатюры — до 700px),
+  // берём уменьшенную копию из assets/thumb/ (делает tools/make-thumbs.ps1).
+  // Если копии ещё нет — common.js сам подставит оригинал.
   function img(src, w) {
     if (!src) return '';
-    if (/^(\.|\/|https?:)/.test(src)) return src;
+    if (/^(\.|\/|https?:)/.test(src)) {
+      if (w && w <= 700 && /^\.\.\/assets\/(?!thumb\/|hero\/)[^?#]+\.jpe?g$/i.test(src)) {
+        return src.replace('../assets/', '../assets/thumb/');
+      }
+      return src;
+    }
     return 'https://images.unsplash.com/photo-' + src + '?auto=format&fit=crop&q=75&w=' + (w || 800);
   }
 
@@ -57,7 +65,7 @@
     name: 'Гафуров Аминджон',
     phone: '+992 93 353 4040',
     phoneHref: 'tel:+992933534040',
-    telegram: 'https://t.me/Fashiongrouptz',
+    telegram: 'https://telegram.me/Fashiongrouptz',
     whatsapp: 'https://wa.me/992933534040'
   };
 
@@ -65,42 +73,64 @@
   // у моделей с card()/tfw()/RUNWAY фото пока подобраны наугад — замените, когда будут свои.
   // Без photo вместо фото показывается заглушка «Фото скоро».
   var women = [
-    { name: 'Дилноза',          photo: card('tfw-27'), photos: [tfw(27)],        height: 176, bust: 85, waist: 55, hips: 90 },
-    { name: 'Муродова Мастура', photo: own('mastura-gold'), photos: [own('mastura-veil'), own('mastura-t23')], height: 180, bust: 95, waist: 75, hips: 104 },
-    { name: 'Фатима Эльфадил',  photo: own('fatima-runway'), photos: [own('fatima-studio'), own('fatima-smile'), own('fatima-t14'), own('fatima-t35')], height: '175–176', bust: 87, waist: 67, hips: 106 },
-    { name: 'Инара',            photo: own('inara-white'), photos: [own('inara-coat'), own('inara-t24'), own('inara-t16')], height: 175, bust: 85, waist: 75, hips: 95 },
-    { name: 'Фарануш',          height: 183, size: 'L–XL', more: [['Размер джинсов', '34']] },
-    { name: 'Ciella (Cici)',    photo: own('cici-studio'), photos: [own('cici-wall'), own('cici-t11')], height: 175, bust: 91, waist: 67, hips: 107, shoes: '40–41' },
-    { name: 'София',            photo: card('tfw-25'), photos: [tfw(25)],        bust: 85, waist: 64, hips: 90, more: [
+    { name: 'Муслима',          photo: card('tfw-27'), photos: [own('muslima-1')], height: 176, bust: 85, waist: 70, hips: 90 },
+    { name: 'Фатима',           photo: own('fatima-runway'), photos: [own('fatima-studio'), own('fatima-smile'), own('fatima-t14'), own('fatima-t35')], height: '175–176', bust: 87, waist: 67, hips: 106 },
+    { name: 'Инара',            photo: own('inara-t24'), photos: [own('inara-coat'), own('inara-white'), own('inara-t16'), own('inara-national'), own('inara-runway')], height: 175, bust: 85, waist: 75, hips: 95 },
+    { name: 'Ciella (Cici)',   photo: own('cici-studio'), photos: [own('cici-wall'), own('cici-t11')], height: 175, bust: 91, waist: 67, hips: 107, shoes: '40–41' },
+    { name: 'София',            photo: own('sofia-1'), photos: [own('sofia-2'), own('sofia-3'), own('sofia-4')], bust: 85, waist: 64, hips: 90, more: [
       ['До груди', '24 см'], ['До талии', '40 см'], ['Сзади до талии', '38 см'], ['Юбка', '106 см'],
       ['Плечи', '33 см'], ['Сзади', '35 см'], ['Вверх плеча', '11 см'], ['Длина рукава', '59 см']
     ] },
     { name: 'Минира',           photo: own('minira-1'), photos: [own('minira-2')], height: 175, bust: 90, waist: 74, hips: 98 },
-    { name: 'Бону Саиди',       photo: own('bonu-1'), photos: [own('bonu-2'), own('bonu-3')], height: 176, bust: 90, waist: 68, hips: 95 },
+    { name: 'Бону',             photo: own('bonu-1'), photos: [own('bonu-2'), own('bonu-3')], height: 176, bust: 90, waist: 68, hips: 95 },
     { name: 'Ясмина',           photo: own('yasmina-1'), photos: [own('yasmina-2'), own('yasmina-3'), own('yasmina-t40')], height: 170, bust: 81, waist: 67, hips: 95 },
     { name: 'Азиза',            photo: own('aziza-1'), photos: [own('aziza-2'), own('aziza-3')], height: 170, bust: 78, waist: 60, hips: 85 },
-    { name: 'Мавзуна',          photo: RUNWAY[2].card, photos: [RUNWAY[2]],      height: '170–172', bust: 85, waist: 61, hips: 90, shoes: 38, weight: 50 },
     { name: 'Аиша',             photo: own('aisha-1'), photos: [own('aisha-2'), own('aisha-3'), own('aisha-t6'), own('aisha-s4512')], height: 170, bust: 85, waist: 63, hips: 97 },
     { name: 'Малика',           photo: own('malika-1'), photos: [own('malika-2'), own('malika-3'), own('malika-t29')], height: 176, bust: 80, waist: 59, hips: 85 },
+    { name: 'Дилноза',          photo: own('dilnoza-1'), photos: [own('dilnoza-2'), own('dilnoza-3'), own('dilnoza-4'), own('dilnoza-5')], height: 176, bust: 85, waist: 55, hips: 90 },
+    { name: 'Кашиш',            photo: own('kashish-1'), photos: [own('kashish-2')], height: 173, bust: 90, waist: 85, hips: 95 },
+    { name: 'Гулшан',           photo: own('gulshan-1'), photos: [own('gulshan-2')], height: 170, bust: 86, waist: 62, hips: 94 },
+    { name: 'Ольга',            photo: own('olga-1'),    photos: [own('olga-2')],    height: 175, bust: 85, waist: 80, hips: 90 },
+    { name: 'Даяна',            photo: own('dayana-1'),  photos: [own('dayana-2'), own('dayana-3')], height: 170, bust: 90, waist: 79, hips: 96 },
+    { name: 'Анастасия',        photo: own('anastasia-1'), photos: [own('anastasia-2'), own('anastasia-3')], height: 172, bust: 88, waist: 62, hips: 93 },
+    { name: 'Жасмин',           photo: own('jasmin-1'),  photos: [own('jasmin-2'), own('jasmin-3')], height: 170, bust: 90, waist: 83, hips: 100 },
+    { name: 'Дилшода',          photo: own('dilshoda-1'), bust: 82, waist: 63, hips: 90 },
+    { name: 'Алина',            photo: own('alina-1'),   photos: [own('alina-2')],   height: 177, bust: 95, waist: 70, hips: 95 },
+    { name: 'Мехриниссо',       photo: own('mehrinisso-1'), photos: [own('mehrinisso-2'), own('mehrinisso-3')], height: 181, bust: 85, waist: 75, hips: 90 },
+    { name: 'Ясмин',            photo: own('yasmin-1'),  photos: [own('yasmin-2'), own('yasmin-3'), own('yasmin-4'), own('yasmin-5')], height: 173, bust: 92, waist: 74, hips: 108 },
+    { name: 'Диана',            photo: own('diana-1'),   height: 177, bust: 90, waist: 70, hips: 100 },
     // Параметры этих моделей агентство ещё не прислало
-    { name: 'Фарангиз',         photo: own('farangiz-1'), photos: [own('farangiz-2'), own('farangiz-3')] },
+    { name: 'Фарангиз',         photo: own('farangiz-3'), photos: [own('farangiz-4'), own('farangiz-5'), own('farangiz-6')] },
     { name: 'Аразия',           photo: own('arazia-1'),   photos: [own('arazia-2'), own('arazia-3'), own('arazia-t5'), own('arazia-t31')] },
     { name: 'Шабнам',           photo: own('shabnam-1'),  photos: [own('shabnam-2'), own('shabnam-3')] },
-    { name: 'Фируза',           photo: own('firuza-1'),   photos: [own('firuza-2'), own('firuza-3')] },
     { name: 'Паймона',          photo: own('paymona-1'),  photos: [own('paymona-2')] },
     { name: 'Нигина',           photo: own('nigina-1'),   photos: [own('nigina-2')] },
-    { name: 'Нилгуна',          photo: own('nilguna-1'),  photos: [own('nilguna-2'), own('nilguna-3')] },
-    { name: 'Мусавира',         photo: own('musavira-1'), photos: [own('musavira-2')] },
+    { name: 'Нилгуна',          photo: own('nilguna-1'),  photos: [own('nilguna-2'), own('nilguna-3'), own('nilguna-4'), own('nilguna-5')] },
+    { name: 'Мусавира',         photo: own('musavira-1'), photos: [own('musavira-2')], height: 170 },
     { name: 'Оиша',             photo: own('oisha-1'),    photos: [own('oisha-2'), own('oisha-3'), own('oisha-t18')] },
-    { name: 'Самира' }
+    { name: 'Самира',           photo: own('samira-1'),   photos: [own('samira-2'), own('samira-3'), own('samira-4'), own('samira-5')], height: 176, bust: 62, waist: 62, hips: 80, weight: 50 }
   ];
 
   var men = [
     { name: 'Сиёвуш',   photo: own('siyovush-portrait'),
-      photos: [{ photo: own('siyovush-color'), pos: '50% 15%' }, { photo: own('siyovush-full'), pos: '50% 18%' }], height: 198, bust: 111, waist: 97, hips: 120 },
-    { name: 'Мухаммад', photo: RUNWAY[4].card, photos: [RUNWAY[6].card], height: 184, weight: 79 },
-    { name: 'Дилшод',   photo: own('dilshod-1'), photos: [own('dilshod-2')], height: 192, weight: 74, size: '54–56', shoes: 45 },
-    { name: 'Фариз',    photo: RUNWAY[3].card, photos: [RUNWAY[3]],      height: 189, weight: 82, bust: 97, waist: 77, hips: 100, more: [['Обхват плеч', '114 см']] }
+      photos: [{ photo: own('siyovush-color'), pos: '50% 15%' }, { photo: own('siyovush-full'), pos: '50% 18%' },
+        own('siyovush-runway-1'), own('siyovush-runway-2'), own('siyovush-runway-3'), own('siyovush-runway-4')], height: 198, bust: 111, waist: 97, hips: 120 },
+    { name: 'Мухаммад', photo: own('muhammad-1'), photos: [own('muhammad-2'), own('muhammad-3'), own('muhammad-4')], height: 184, bust: 95, waist: 76, hips: 97, weight: 79 },
+    { name: 'Дилшод',   photo: own('dilshod-1'), photos: [own('dilshod-2'), own('dilshod-3'), own('dilshod-4'), own('dilshod-5')], height: 192, bust: 94, waist: 73, hips: 95, weight: 74, size: '54–56', shoes: 45 },
+    { name: 'Фариз',    photo: RUNWAY[3].card, photos: [RUNWAY[3]],      height: 189, weight: 82, bust: 97, waist: 77, hips: 100, more: [['Обхват плеч', '114 см']] },
+    { name: 'Фарануш',  photo: own('faranush-1'),
+      photos: [own('faranush-2'), own('faranush-3'), own('faranush-4'), own('faranush-5'), own('faranush-6'), own('faranush-7')],
+      height: 183, size: 'L–XL', more: [['Размер джинсов', '34']] },
+    { name: 'Эльбрус',  photo: own('elbrus-1'), photos: [own('elbrus-2'), own('elbrus-3'), own('elbrus-4')],
+      bust: 104, waist: 89, more: [['Плечи', '50 см'], ['Длина ног', '110 см']] },
+    { name: 'Азам',     photo: own('azam-1'), photos: [own('azam-2'), own('azam-3'), own('azam-4'), own('azam-5')] },
+    { name: 'Самариддин', photo: own('samariddin-1'),
+      photos: [own('samariddin-2'), own('samariddin-3'), own('samariddin-4'), own('samariddin-5'), own('samariddin-6')],
+      height: 192, weight: 70, shoes: 44 },
+    { name: 'Валид',    photo: own('valid-1'), photos: [own('valid-2'), own('valid-3')], height: 186, weight: 85 },
+    { name: 'Мухаммад К.', id: 'muhammad-k', photo: own('muhammad-k-1'), photos: [own('muhammad-k-2')], height: 184 },
+    { name: 'Аминджон', photo: own('aminjon-1'), photos: [own('aminjon-2'), own('aminjon-3'), own('aminjon-4')],
+      height: 195, bust: 100, waist: 80, hips: 85 }
   ];
 
   // Кадры для фона шапки — ч/б копии из assets/hero. Слайдшоу показывает их тройками.
@@ -125,42 +155,17 @@
   // Фото для секции «Стать моделью»
   var casting = RUNWAY[6];
 
-  // Новости. Первая новость — крупная. date — в формате ГГГГ-ММ-ДД.
-  // url — куда ведёт карточка (раздел сайта или статья); без url карточка просто показывается.
-  var news = [
-    {
-      date: '2026-10-09',
-      tag: 'Анонс',
-      title: 'Tajikistan Fashion Week: 16‑й сезон — 27, 28 и 29 ноября',
-      text: 'Готовимся к главной неделе моды Таджикистана. Три дня показов, новые коллекции дизайнеров — скоро расскажем, на каких показах выйдут модели MOOD MODELS.',
-      photo: tfw(1),
-      pos: '30% 50%'
-    },
-    {
-      date: '2026-10-05',
-      tag: 'Кастинг',
-      title: 'Открытый кастинг: ищем новые лица',
-      text: 'Ждём девушек от 172 см и парней от 183 см. Опыт не обязателен.',
-      photo: RUNWAY[3].card,
-      url: '#casting'
-    },
-    {
-      date: '2026-09-30',
-      tag: 'Показы',
-      title: 'Лучшие кадры с подиума Tajikistan Fashion Week',
-      text: 'Собрали самые яркие образы наших моделей с недели моды.',
-      photo: tfw(27),
-      pos: '45% 20%'
-    },
-    {
-      date: '2026-09-21',
-      tag: 'Агентство',
-      title: 'Новые лица в альбоме агентства',
-      text: 'Знакомьтесь с моделями, которые присоединились к MOOD MODELS этой осенью.',
-      photo: RUNWAY[2].card,
-      url: '#models'
-    }
-  ];
+  // Фото для секции «Об агентстве» — меняются слайдами каждые 3 секунды (файлы — в assets/about).
+  // Тексты секции — в index.html.
+  function aboutPhoto(n) { return '../assets/about/about-' + n + '.jpg'; }
+  var about = {
+    photos: [
+      { photo: aboutPhoto(1) },
+      { photo: aboutPhoto(2) },
+      { photo: aboutPhoto(3) },
+      { photo: aboutPhoto(4) }
+    ]
+  };
 
   function filled(p) { return p[1] !== undefined && p[1] !== null && p[1] !== ''; }
 
@@ -237,7 +242,7 @@
     });
   });
   // «Топ-модели» — в этом порядке (имена как в списках выше). У них золотая рамка на фото.
-  var TOP = ['Мавзуна', 'Дилноза', 'Оиша', 'Муродова Мастура', 'Паймона', 'София', 'Самира', 'Фариз', 'Фарануш', 'Инара'];
+  var TOP = ['Оиша', 'София', 'Самира', 'Фариз', 'Фарануш', 'Инара', 'Аминджон', 'Дилноза'];
   TOP.forEach(function (name) {
     var m = women.concat(men).filter(function (x) { return x.name === name; })[0];
     if (!m) { if (window.console) console.warn('MOOD: в топе есть «' + name + '», но такой модели нет в списках'); return; }
@@ -263,8 +268,9 @@
     albumOrder: ALBUM_ORDER,
     findModel: function (id) { return byId.hasOwnProperty(id) ? byId[id] : null; },
     managerOf: function (m) { return m.manager || albums[m.album].manager; },
+    manager: manager,
     hero: hero,
     casting: casting,
-    news: news
+    about: about
   };
 })();

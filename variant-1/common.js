@@ -5,6 +5,14 @@
   var $$ = function (s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
+  // Нет уменьшенной копии фото (assets/thumb/...) — показываем оригинал
+  document.addEventListener('error', function (e) {
+    var el = e.target;
+    if (el.tagName === 'IMG' && el.src.indexOf('/assets/thumb/') !== -1) {
+      el.src = el.src.replace('/assets/thumb/', '/assets/');
+    }
+  }, true);
+
   // Прокрутка без плавной анимации (у html стоит scroll-behavior: smooth)
   function jump(y) {
     var root = document.documentElement;

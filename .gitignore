@@ -5,9 +5,17 @@ desktop.ini
 Thumbs.db
 .vercel
 
-# исходники фото, которые сайт не использует (~50 МБ)
+# исходники фото, которые сайт не использует (~80 МБ); сайт берёт обработанные копии
+# из assets/models, assets/hero, assets/about, assets/cards и assets/thumb
 /assets/IMG_*
 /assets/RgVzdQ90cDY.jpg
 /assets/X74fJMFhlNE.jpg
 /assets/photo_2026-*
 /assets/photo_*_2026-10-31_*
+/assets/photo_52*
+/assets/243A*
+/assets/2K4A*
+/assets/5U5A*
+/assets/5X6A*
+/assets/*.HEIC
+/assets/*.heic

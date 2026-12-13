@@ -15,7 +15,9 @@
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <!-- Шрифты грузятся, не задерживая показ страницы -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap"></noscript>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="page-model">
@@ -27,7 +29,7 @@
         <span class="topbar__note">Модельное агентство · Душанбе</span>
         <div class="topbar__links">
           <a href="tel:+992933534040">+992 93 353 4040</a>
-          <a href="https://t.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://telegram.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram</a>
           <span class="topbar__lang"><b>RU</b> / <a href="#">EN</a></span>
         </div>
       </div>
@@ -36,7 +38,7 @@
     <nav class="nav">
       <div class="container nav__inner">
         <ul class="nav__list nav__list--left">
-          <li><a href="index.html#news">Новости</a></li>
+          <li><a href="index.html#about">Об агентстве</a></li>
           <li><a href="index.html?album=women">Девушки</a></li>
           <li><a href="index.html?album=men">Парни</a></li>
         </ul>
@@ -57,7 +59,7 @@
     </nav>
 
     <div class="mobile-menu" id="mobileMenu">
-      <a href="index.html#news">Новости</a>
+      <a href="index.html#about">Об агентстве</a>
       <a href="index.html?album=top">Топ-модели</a>
       <a href="index.html?album=women">Девушки</a>
       <a href="index.html?album=men">Парни</a>
@@ -65,7 +67,7 @@
       <a href="#contacts">Контакты</a>
       <div class="mobile-menu__contacts">
         <a href="tel:+992933534040">+992 93 353 4040</a>
-        <a href="https://t.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram: @Fashiongrouptz</a>
+        <a href="https://telegram.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram: @Fashiongrouptz</a>
         <a href="mailto:hello@moodmodels.ru">hello@moodmodels.ru</a>
       </div>
     </div>
@@ -91,7 +93,7 @@
         </div>
         <div class="footer__col">
           <h4>Агентство</h4>
-          <a href="index.html#news">Новости</a>
+          <a href="index.html#about">Об агентстве</a>
           <a href="index.html#casting">Стать моделью</a>
           <a href="#contacts">Контакты</a>
           <a href="#">Политика конфиденциальности</a>
@@ -105,8 +107,8 @@
         </div>
         <div class="footer__col">
           <h4>Соцсети</h4>
-          <a href="https://instagram.com/moodmodels" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://t.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://www.instagram.com/mood.models.tj/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://telegram.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram</a>
           <a href="https://vk.com/moodmodels" target="_blank" rel="noopener">ВКонтакте</a>
         </div>
       </div>

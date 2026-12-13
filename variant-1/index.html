@@ -16,7 +16,13 @@
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <!-- Шрифты грузятся, не задерживая показ страницы -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap"></noscript>
+  <!-- Первые кадры шапки (heroFrame 1–3 в shared/data.js) — грузим сразу; на телефоне виден только первый -->
+  <link rel="preload" as="image" href="../assets/hero/hero-01.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="../assets/hero/hero-02.jpg" media="(min-width: 901px)">
+  <link rel="preload" as="image" href="../assets/hero/hero-03.jpg" media="(min-width: 901px)">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,7 +34,7 @@
         <span class="topbar__note">Модельное агентство · Душанбе</span>
         <div class="topbar__links">
           <a href="tel:+992933534040">+992 93 353 4040</a>
-          <a href="https://t.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://telegram.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram</a>
           <span class="topbar__lang"><b>RU</b> / <a href="#">EN</a></span>
         </div>
       </div>
@@ -37,7 +43,7 @@
     <nav class="nav">
       <div class="container nav__inner">
         <ul class="nav__list nav__list--left">
-          <li><a href="#news">Новости</a></li>
+          <li><a href="#about">Об агентстве</a></li>
           <li><a href="#models" data-open-album="women">Девушки</a></li>
           <li><a href="#models" data-open-album="men">Парни</a></li>
         </ul>
@@ -58,7 +64,7 @@
     </nav>
 
     <div class="mobile-menu" id="mobileMenu">
-      <a href="#news">Новости</a>
+      <a href="#about">Об агентстве</a>
       <a href="#models" data-open-album="top">Топ-модели</a>
       <a href="#models" data-open-album="women">Девушки</a>
       <a href="#models" data-open-album="men">Парни</a>
@@ -66,7 +72,7 @@
       <a href="#contacts">Контакты</a>
       <div class="mobile-menu__contacts">
         <a href="tel:+992933534040">+992 93 353 4040</a>
-        <a href="https://t.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram: @Fashiongrouptz</a>
+        <a href="https://telegram.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram: @Fashiongrouptz</a>
         <a href="mailto:hello@moodmodels.ru">hello@moodmodels.ru</a>
       </div>
     </div>
@@ -80,11 +86,10 @@
       <div class="hero__shade"></div>
 
       <div class="hero__content">
-        <p class="hero__eyebrow">Модельное агентство</p>
         <h1 class="hero__title"><img src="../assets/logo-white.png" alt="MOOD MODELS" width="2490" height="906"></h1>
-        <p class="hero__lead">Лица для fashion-съёмок, показов и рекламных кампаний</p>
+        <p class="hero__lead">Профессиональное модельное агентство, основанное в рамках Tajikistan Fashion Week.</p>
         <div class="hero__actions">
-          <a href="#models" class="btn btn--light">Смотреть моделей</a>
+          <a href="#models" class="btn btn--light">Модели</a>
           <a href="#casting" class="btn btn--outline-light">Стать моделью</a>
         </div>
       </div>
@@ -92,20 +97,31 @@
       <div class="hero__bottom container">
         <div class="hero__counter"><span id="heroCurrent">01</span> / <span id="heroTotal">04</span></div>
         <div class="hero__progress" id="heroProgress"></div>
-        <a href="#news" class="hero__scroll">Листайте вниз</a>
+        <a href="#about" class="hero__scroll">Листайте вниз</a>
       </div>
     </section>
 
-    <!-- ===== НОВОСТИ ===== -->
-    <section class="news section" id="news">
+    <!-- ===== ОБ АГЕНТСТВЕ ===== -->
+    <section class="about section" id="about">
       <div class="container">
-        <header class="news__head">
-          <div>
-            <span class="section-head__num">01</span>
-            <h2 class="section-head__title">Новости</h2>
-          </div>
+        <header class="about__head">
+          <span class="section-head__num">01</span>
+          <h2 class="section-head__title">Об агентстве</h2>
         </header>
-        <div class="news__grid" id="newsGrid"></div>
+        <div class="about__grid">
+          <!-- Фото слайдами (список — M.about в shared/data.js) -->
+          <div class="about__visual" id="aboutSlides" role="img" aria-label="Модели MOOD MODELS на показах и мероприятиях"></div>
+          <div class="about__body">
+            <p class="about__lead">MOOD MODELS</p>
+            <p class="about__text">Больше 10 лет на рынке. Лидер модельного рынка Таджикистана и представители Asia Model Festival. Наши модели выходят на модных показах Tajikistan Fashion Week, Akika, Atlas Adras Fest и Ittihad.</p>
+            <!-- Числа считаются сами по спискам моделей в shared/data.js -->
+            <dl class="about__stats">
+              <div><dt>Девушки</dt><dd data-about-count="women">—</dd></div>
+              <div><dt>Парни</dt><dd data-about-count="men">—</dd></div>
+              <div><dt>Топ-модели</dt><dd data-about-count="top">—</dd></div>
+            </dl>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -206,16 +222,16 @@
               <label class="field"><span>Телефон</span><input type="tel" name="phone" required autocomplete="tel"></label>
               <label class="field"><span>Instagram или Telegram</span><input type="text" name="social"></label>
             </div>
-            <label class="upload">
-              <input type="file" name="photos" accept="image/*" multiple>
-              <span class="upload__title">Прикрепите 3 фото</span>
-              <span class="upload__hint" data-default="Портрет, профиль и в полный рост — без макияжа и фильтров">Портрет, профиль и в полный рост — без макияжа и фильтров</span>
-            </label>
+            <!-- Анкета уходит текстом в наш Telegram (script.js), фото модель прикрепляет уже в чате -->
+            <div class="upload">
+              <span class="upload__title">3 фото — в Telegram</span>
+              <span class="upload__hint">После отправки откроется наш Telegram. Прикрепите в чате портрет, профиль и фото в полный рост — без макияжа и фильтров</span>
+            </div>
             <label class="check">
               <input type="checkbox" name="agree" required>
               <span>Соглашаюсь на обработку персональных данных</span>
             </label>
-            <button type="submit" class="btn btn--dark btn--wide">Отправить анкету</button>
+            <button type="submit" class="btn btn--dark btn--wide">Отправить анкету в Telegram</button>
             <p class="form__status" role="status" aria-live="polite"></p>
           </form>
         </div>
@@ -240,7 +256,7 @@
         </div>
         <div class="footer__col">
           <h4>Агентство</h4>
-          <a href="#news">Новости</a>
+          <a href="#about">Об агентстве</a>
           <a href="#casting">Стать моделью</a>
           <a href="#contacts">Контакты</a>
           <a href="#">Политика конфиденциальности</a>
@@ -254,8 +270,8 @@
         </div>
         <div class="footer__col">
           <h4>Соцсети</h4>
-          <a href="https://instagram.com/moodmodels" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://t.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://www.instagram.com/mood.models.tj/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://telegram.me/Fashiongrouptz" target="_blank" rel="noopener">Telegram</a>
           <a href="https://vk.com/moodmodels" target="_blank" rel="noopener">ВКонтакте</a>
         </div>
       </div>

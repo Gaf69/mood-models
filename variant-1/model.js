@@ -18,7 +18,7 @@
   }
 
   function telegramHandle(url) {
-    return url.replace(/^https?:\/\/t\.me\//, '@');
+    return url.replace(/^https?:\/\/(t|telegram)\.me\//, '@');
   }
 
   function initials(name) {
@@ -44,9 +44,10 @@
     return '' +
       '<div class="mp-photo">' +
         '<button type="button" class="mp-viewer" id="mpViewer" aria-label="Открыть фото крупно">' +
+          // Сразу грузим только первое фото, остальные — по очереди, перед показом (data-src, см. loadShot)
           shots.map(function (s, i) {
-            return '<img class="mp-viewer__img' + (i === 0 ? ' is-active' : '') + '" src="' + M.img(s.photo, 1200) + '"' +
-              ' alt="' + m.name + (many ? ', фото ' + (i + 1) : '') + '"' + M.posAttr(s) + (i ? ' loading="lazy"' : '') + '>';
+            return '<img class="mp-viewer__img' + (i === 0 ? ' is-active' : '') + '" ' + (i ? 'data-src' : 'src') + '="' + M.img(s.photo, 1200) + '"' +
+              ' alt="' + m.name + (many ? ', фото ' + (i + 1) : '') + '"' + M.posAttr(s) + (i ? '' : ' fetchpriority="high"') + '>';
           }).join('') +
           UI.topFrameHTML(m) +
         '</button>' +
@@ -157,8 +158,20 @@
   var paused = false;
   var autoplay = shots.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Фото лежат друг на друге, поэтому loading="lazy" не помогает — без этого грузились бы все разом.
+  // Ставим src показанному фото и следующему за ним.
+  function loadShot(i) {
+    var img = viewerImgs[(i + viewerImgs.length) % viewerImgs.length];
+    if (img && img.hasAttribute('data-src')) {
+      img.src = img.getAttribute('data-src');
+      img.removeAttribute('data-src');
+    }
+  }
+
   function select(i) {
     active = (i + shots.length) % shots.length;
+    loadShot(active);
+    loadShot(active + 1);
     viewerImgs.forEach(function (img, n) { img.classList.toggle('is-active', n === active); });
     thumbs.forEach(function (t, n) {
       t.classList.toggle('is-active', n === active);
@@ -205,6 +218,9 @@
   photoBox.addEventListener('mouseleave', function () { setPaused(!lightbox.hidden); });
   document.addEventListener('visibilitychange', function () { setPaused(document.hidden || !lightbox.hidden); });
   restart();
+  // второе фото — заранее, но после загрузки самой страницы
+  if (document.readyState === 'complete') loadShot(1);
+  else window.addEventListener('load', function () { loadShot(1); }, { once: true });
 
   /* ---------- Навигация ---------- */
   // Пришли из каталога на главной — «← Альбом» работает как кнопка «Назад» браузера
