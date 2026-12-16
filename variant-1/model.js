@@ -71,7 +71,7 @@
     var cta = manager.telegram || manager.whatsapp || manager.phoneHref;
     return '' +
       '<div class="mp-manager">' +
-        '<p class="mp-manager__label">Менеджер модели</p>' +
+        '<p class="mp-manager__label">Руководитель моделей</p>' +
         '<div class="mp-manager__person">' +
           '<span class="mp-manager__avatar" aria-hidden="true">' + initials(manager.name) + '</span>' +
           '<p class="mp-manager__name">' + manager.name + '</p>' +
@@ -123,7 +123,7 @@
 
             // Параметров ещё нет — не оставляем пустую таблицу
             (stats.length || rest.length ? '' :
-              '<p class="mp-note">Параметры уточняются — узнайте их у менеджера.</p>') +
+              '<p class="mp-note">Параметры уточняются — узнайте их у руководителя моделей.</p>') +
 
             managerHTML(m) +
           '</div>' +
