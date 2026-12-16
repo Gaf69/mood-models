@@ -325,6 +325,7 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   letter-spacing: -.01em;
 }
 .section-head__text { margin-top: 20px; color: var(--muted); font-size: 15px; }
+.section-head__lead { display: block; margin-bottom: 6px; color: var(--black); font-weight: 500; }
 
 /* ---------- Об агентстве ---------- */
 .about { border-bottom: 1px solid var(--line); }
