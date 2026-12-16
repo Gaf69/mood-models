@@ -115,8 +115,9 @@
     { name: 'Сиёвуш',   photo: own('siyovush-portrait'),
       photos: [{ photo: own('siyovush-color'), pos: '50% 15%' }, { photo: own('siyovush-full'), pos: '50% 18%' },
         own('siyovush-runway-1'), own('siyovush-runway-2'), own('siyovush-runway-3'), own('siyovush-runway-4')], height: 198, bust: 111, waist: 97, hips: 120 },
-    // Фото Мухаммада — его настоящие кадры с показа (бородка, костюм из иката). Фото с подиума siyovush-runway — НЕ его, это Сиёвуш.
-    { name: 'Мухаммад', photo: RUNWAY[4].card, photos: [RUNWAY[6].card], height: 184, bust: 95, waist: 76, hips: 97, weight: 79 },
+    // Фото Мухаммада — студийный портрет и его настоящие кадры с показа (бородка, костюм из иката).
+    // Фото с подиума siyovush-runway — НЕ его, это Сиёвуш.
+    { name: 'Мухаммад', photo: own('muhammad-studio'), photos: [RUNWAY[4].card, RUNWAY[6].card], height: 184, bust: 95, waist: 76, hips: 97, weight: 79 },
     { name: 'Дилшод',   photo: own('dilshod-1'), photos: [own('dilshod-2'), own('dilshod-3'), own('dilshod-4'), own('dilshod-5')], height: 192, bust: 94, waist: 73, hips: 95, weight: 74, size: '54–56', shoes: 45 },
     { name: 'Фариз',    photo: RUNWAY[3].card, photos: [RUNWAY[3]],      height: 189, weight: 82, bust: 97, waist: 77, hips: 100, more: [['Обхват плеч', '114 см']] },
     { name: 'Фарануш',  photo: own('faranush-1'),
